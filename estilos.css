@@ -1,0 +1,389 @@
+/*
+================================================================
+ARCHIVO: css/estilos.css
+DESCRIPCIÓN: Estilos visuales del monitor IoT de sensores.
+             Paleta: fondo oscuro azul marino, acento cian
+             para temperatura y celeste para humedad.
+
+EDICIÓN RÁPIDA:
+  — Colores globales: edita las variables en :root
+  — Tamaño de canvas: busca .canvas-grafico → height
+  — Animaciones: comenta la sección ANIMACIONES para quitarlas
+================================================================
+*/
+.canvas-grafico{
+    width:100% !important;
+    height:320px !important;
+}
+/* ============================================================
+   SECCIÓN 1 — VARIABLES GLOBALES (tokens de diseño)
+   ============================================================ */
+:root {
+  --color-fondo:            #070d18;
+  --color-tarjeta:          #0c1526;
+  --color-borde:            #172133;
+  --color-borde-hover:      #00e5ff;
+
+  /* Acentos */
+  --color-cian:             #00e5ff;
+  --color-violeta:          #7c3aed;
+  --color-naranja:          #ff6b35;
+  --color-verde:            #00ff88;
+  --color-rojo:             #ff4757;
+  --color-azul-frio:        #4fc3f7;
+
+  /* Texto */
+  --color-texto:            #cdd6f4;
+  --color-texto-suave:      #5a7090;
+
+  /* Sombras */
+  --sombra-cian:            0 0 28px rgba(0, 229, 255, 0.15);
+  --sombra-naranja:         0 0 28px rgba(255, 107, 53, 0.18);
+
+  /* Métricas */
+  --radio-tarjeta:          14px;
+
+  /* Fuentes */
+  --fuente-titulo:          'Space Grotesk', sans-serif;
+  --fuente-mono:            'JetBrains Mono', monospace;
+  --fuente-cuerpo:          'Inter', sans-serif;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500&display=swap');
+
+/* ============================================================
+   SECCIÓN 2 — RESET Y BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-cuerpo);
+  line-height: 1.6;
+  /* Gradientes radiales como textura de fondo */
+  background-image:
+    radial-gradient(ellipse 60% 40% at 10% 20%, rgba(0,229,255,0.05) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 90% 80%, rgba(124,58,237,0.06) 0%, transparent 70%);
+  min-height: 100vh;
+}
+
+/* ============================================================
+   SECCIÓN 3 — ENCABEZADO
+   ============================================================ */
+#encabezado-principal {
+  border-bottom: 1px solid var(--color-borde);
+  background: linear-gradient(180deg, rgba(0,229,255,0.03) 0%, transparent 100%);
+}
+
+#titulo-pagina {
+  font-family: var(--fuente-titulo);
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+
+#titulo-pagina .bi { color: var(--color-cian); }
+
+/* ============================================================
+   SECCIÓN 4 — BADGE DE ESTADO DE CONEXIÓN
+   Cambia de clase (JS): badge-esperando → badge-activo → badge-error
+   ============================================================ */
+.badge-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  transition: all 0.4s ease;
+}
+
+/* Estado: esperando datos */
+.badge-esperando {
+  background: rgba(90, 112, 144, 0.15);
+  color: var(--color-texto-suave);
+  border: 1px solid rgba(90,112,144,0.3);
+}
+
+/* Estado: datos recibidos OK */
+.badge-activo {
+  background: rgba(0, 255, 136, 0.1);
+  color: var(--color-verde);
+  border: 1px solid rgba(0,255,136,0.3);
+}
+
+/* Estado: error de red */
+.badge-error {
+  background: rgba(255,71,87,0.1);
+  color: var(--color-rojo);
+  border: 1px solid rgba(255,71,87,0.3);
+}
+
+/* Punto animado dentro del badge */
+.punto-estado {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+}
+
+/* Solo pulsa cuando está activo */
+.badge-activo .punto-estado {
+  animation: pulsoPunto 1.5s ease infinite;
+}
+
+.texto-hora {
+  color: var(--color-texto-suave);
+  font-family: var(--fuente-mono);
+  font-size: 0.75rem;
+}
+
+/* ============================================================
+   SECCIÓN 5 — TARJETAS DE VALOR NUMÉRICO
+   ============================================================ */
+.tarjeta-valor {
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.tarjeta-valor:hover {
+  border-color: var(--color-borde-hover);
+  box-shadow: var(--sombra-cian);
+}
+
+/* Ícono colorido por tipo */
+.tarjeta-valor-icono {
+  font-size: 1.6rem;
+  line-height: 1;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icono-temperatura { background: rgba(255,107,53,0.12); color: var(--color-naranja); }
+.icono-humedad     { background: rgba(79,195,247,0.12); color: var(--color-azul-frio); }
+.icono-max         { background: rgba(255,71,87,0.10);  color: var(--color-rojo); }
+.icono-min         { background: rgba(0,229,255,0.10);  color: var(--color-cian); }
+
+.tarjeta-valor-etiqueta {
+  font-size: 0.72rem;
+  color: var(--color-texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-weight: 500;
+}
+
+/* Número grande monoespacio */
+.tarjeta-valor-numero {
+  font-family: var(--fuente-mono);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.5px;
+  /* Transición de color al cambiar el valor */
+  transition: color 0.5s ease;
+}
+
+/* ============================================================
+   SECCIÓN 6 — TARJETAS DE GRÁFICO
+   ============================================================ */
+.tarjeta-grafico {
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+  animation: entradaTarjeta 0.5s ease both;
+}
+
+.tarjeta-grafico:hover {
+  border-color: var(--color-borde-hover);
+  box-shadow: var(--sombra-cian);
+  transform: translateY(-2px);
+}
+
+.tarjeta-grafico.activa {
+  border-color: var(--color-cian);
+  box-shadow: var(--sombra-cian);
+}
+
+.tarjeta-grafico .card-title {
+  font-family: var(--fuente-titulo);
+  color: #fff;
+  font-size: 0.98rem;
+}
+
+.tarjeta-grafico .card-title .bi { color: var(--color-cian); }
+
+.texto-descripcion {
+  color: var(--color-texto-suave);
+  font-size: 0.83rem;
+  flex-grow: 1;
+}
+
+/* Badge pequeño dentro de la tarjeta con el valor actual */
+.badge-sensor {
+  font-family: var(--fuente-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(0,229,255,0.08);
+  color: var(--color-cian);
+  border: 1px solid rgba(0,229,255,0.2);
+  border-radius: 8px;
+  padding: 3px 9px;
+  white-space: nowrap;
+  transition: color 0.4s;
+}
+
+/* ============================================================
+   SECCIÓN 7 — CANVAS THREE.JS
+   ============================================================ */
+.canvas-grafico {
+  width: 100% !important;
+  height: 300px !important;
+  border-radius: 10px;
+  border: 1px solid var(--color-borde);
+  background: #04080f;
+  display: block;
+  animation: aparecerCanvas 0.35s ease;
+}
+
+/* ============================================================
+   SECCIÓN 8 — BOTONES
+   ============================================================ */
+.btn-activar {
+  background: linear-gradient(135deg, var(--color-cian), #0099b8);
+  color: #060a10;
+  font-weight: 700;
+  font-size: 0.84rem;
+  border: none;
+  border-radius: 8px;
+  padding: 0.48rem 1.1rem;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+
+.btn-activar:hover {
+  opacity: 0.88;
+  transform: scale(1.03);
+  box-shadow: 0 0 16px rgba(0,229,255,0.4);
+}
+
+.btn-detener {
+  background: transparent;
+  color: var(--color-rojo);
+  border: 1px solid var(--color-rojo);
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.38rem 1rem;
+  transition: background 0.2s, color 0.2s;
+}
+
+.btn-detener:hover { background: var(--color-rojo); color: #fff; }
+
+.btn-global {
+  background: rgba(0,229,255,0.08);
+  color: var(--color-cian);
+  border: 1px solid rgba(0,229,255,0.35);
+  font-weight: 600;
+  font-size: 0.88rem;
+  border-radius: 10px;
+  padding: 0.52rem 1.3rem;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.btn-global:hover { background: rgba(0,229,255,0.16); color: var(--color-cian); transform: scale(1.02); }
+
+.btn-global-detener {
+  background: rgba(255,71,87,0.07);
+  color: var(--color-rojo);
+  border: 1px solid rgba(255,71,87,0.4);
+  font-weight: 600;
+  font-size: 0.88rem;
+  border-radius: 10px;
+  padding: 0.52rem 1.3rem;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.btn-global-detener:hover { background: rgba(255,71,87,0.18); color: var(--color-rojo); transform: scale(1.02); }
+
+.btn-actualizar {
+  background: rgba(0,255,136,0.07);
+  color: var(--color-verde);
+  border: 1px solid rgba(0,255,136,0.35);
+  font-weight: 600;
+  font-size: 0.88rem;
+  border-radius: 10px;
+  padding: 0.52rem 1.3rem;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.btn-actualizar:hover { background: rgba(0,255,136,0.15); color: var(--color-verde); transform: scale(1.02); }
+
+/* Girar el ícono mientras carga */
+.btn-actualizar.cargando .bi { animation: girar 0.7s linear infinite; }
+
+/* ============================================================
+   SECCIÓN 9 — BARRA DE CONTROLES Y PIE
+   ============================================================ */
+#barra-controles-globales {
+  border-top: 1px solid var(--color-borde);
+  padding-top: 2rem;
+}
+
+#pie-pagina {
+  border-top: 1px solid var(--color-borde);
+  color: var(--color-texto-suave);
+  font-size: 0.76rem;
+  letter-spacing: 0.4px;
+}
+
+/* ============================================================
+   SECCIÓN 10 — ANIMACIONES
+   Comenta este bloque para desactivar todas las animaciones.
+   ============================================================ */
+@keyframes entradaTarjeta {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes aparecerCanvas {
+  from { opacity: 0; transform: scaleY(0.94); }
+  to   { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes pulsoPunto {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.7); }
+}
+
+@keyframes girar {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Delay escalonado de tarjetas */
+#grilla-graficos > div:nth-child(1) .tarjeta-grafico { animation-delay: 0.05s; }
+#grilla-graficos > div:nth-child(2) .tarjeta-grafico { animation-delay: 0.13s; }
+#grilla-graficos > div:nth-child(3) .tarjeta-grafico { animation-delay: 0.21s; }
+
+/* ============================================================
+   SECCIÓN 11 — RESPONSIVE
+   ============================================================ */
+@media (max-width: 575.98px) {
+  #titulo-pagina { font-size: 1.4rem; }
+  .canvas-grafico { height: 230px !important; }
+  .tarjeta-valor-numero { font-size: 1.1rem; }
+}
